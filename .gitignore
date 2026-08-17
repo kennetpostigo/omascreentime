@@ -1,0 +1,44 @@
+# Rust
+/target
+**/*.rs.bk
+*.pdb
+
+# Never commit live history or sockets
+.state/
+.omascreentime/
+
+# Editors / OS
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Secrets / local env
+.env
+.env.*
+!.env.example
+
+# QML compile cache
+*.qmlc
+*.jsc
+
+# Python leftovers
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+.venv/
+venv/
+
+# mise / rust local overrides
+mise.local.toml
+.mise.local.toml
+
+# Logs
+*.log
+
+# Internal planning / design drafts — do not publish
+/DESIGN.md
+/PLAN.md

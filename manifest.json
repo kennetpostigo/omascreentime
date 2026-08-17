@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "postman.omascreentime",
+  "name": "Omascreentime",
+  "version": "1.0.0",
+  "author": "Kennet Postigo",
+  "license": "MIT",
+  "description": "Per-app screen time in the Omarchy bar. Click the chip, or: omarchy-shell shell toggle postman.omascreentime",
+  "kinds": ["service", "bar-widget"],
+  "keepLoaded": true,
+  "entryPoints": {
+    "service": "service/Service.qml",
+    "barWidget": "bar/BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Omascreentime",
+    "description": "Today's focused time. Click to open the breakdown.",
+    "category": "Wellbeing",
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {
+      "idleTimeoutSec": 60,
+      "dailyGoalMin": 480,
+      "keepDays": 31,
+      "iconOnly": false
+    },
+    "schema": [
+      {
+        "key": "idleTimeoutSec",
+        "type": "integer",
+        "label": "Idle pause (seconds, 0 = session idle only)",
+        "min": 0,
+        "max": 3600,
+        "step": 1,
+        "defaultValue": 60
+      },
+      {
+        "key": "dailyGoalMin",
+        "type": "integer",
+        "label": "Daily goal (minutes, 0 = hide)",
+        "min": 0,
+        "max": 1440,
+        "step": 1,
+        "defaultValue": 480
+      },
+      {
+        "key": "keepDays",
+        "type": "integer",
+        "label": "History to keep (days)",
+        "min": 7,
+        "max": 365,
+        "step": 1,
+        "defaultValue": 31
+      },
+      {
+        "key": "iconOnly",
+        "type": "boolean",
+        "label": "Icon only on the bar",
+        "defaultValue": false
+      }
+    ]
+  }
+}
