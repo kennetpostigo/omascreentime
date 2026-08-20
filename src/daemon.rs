@@ -15,6 +15,8 @@ use std::time::{Duration, Instant};
 
 static STOP: AtomicBool = AtomicBool::new(false);
 
+const SUSPEND_GAP_SLOP_MS: u64 = 5_000;
+
 extern "C" fn on_signal(_: libc::c_int) {
     STOP.store(true, Ordering::SeqCst);
 }
@@ -235,6 +237,8 @@ pub fn run(paths: Paths, config: TrackerConfig) -> i32 {
     let mut last_snap_key: Option<SnapKey> = None;
     let mut session = session::SessionState::default();
     let mut dirty = true;
+    let mut mono_tick = Instant::now();
+    let mut wall_tick = crate::apps::now_ms();
 
     // Prime once so the first snapshot is not empty.
     if let Some(win) = hypr::active_window() {
@@ -247,6 +251,23 @@ pub fn run(paths: Paths, config: TrackerConfig) -> i32 {
         {
             break;
         }
+
+        // CLOCK_MONOTONIC (Instant) doesn't advance while the system is
+        // suspended; wall-clock time does. A wall-clock jump far past the
+        // monotonic elapsed means we just resumed from suspend/hibernate.
+        // Close the open bucket at the last-known-good wall time instead of
+        // crediting the entire sleep gap to whatever app was focused before
+        // suspend.
+        let mono_now = Instant::now();
+        let wall_now = crate::apps::now_ms();
+        let mono_elapsed_ms = mono_now.duration_since(mono_tick).as_millis() as u64;
+        let wall_elapsed_ms = wall_now.saturating_sub(wall_tick);
+        if wall_elapsed_ms > mono_elapsed_ms + SUSPEND_GAP_SLOP_MS {
+            tracker.close_bucket(wall_tick.saturating_add(mono_elapsed_ms));
+            dirty = true;
+        }
+        mono_tick = mono_now;
+        wall_tick = wall_now;
 
         if events.is_none() {
             let now_inst = Instant::now();
